@@ -50,7 +50,7 @@ COVERAGE = {
     "marriage_1872": "Complete for Drive scans (all 65 pages).",
     "marriage_2009": "All Drive scans. Page 18 was never uploaded.",
     "marriage_1937": "FRAGMENT — only PAGE 58 and 60 are on Drive.",
-    "marriage_1964": "On the parish Shared Drive, not the public zip folder. Page 1 is in the database. Share 1964–2009 as Anyone with the link so ingest can read the rest.",
+    "marriage_1964": "233 PAGE JPGs on the shared Marriage Registers folder. Page 1 is in the database; remaining pages ingest automatically (needs_review=yes).",
     "confirmation_1895": "FRAGMENT — year/page index only (PAGE 000).",
     "confirmation_1974": "FRAGMENT — PAGE 164 is a misfiled 1923 baptism leaf.",
     "death_c_1924": "FRAGMENT — only PAGE 46 is on Drive.",
@@ -71,7 +71,7 @@ COVERAGE = {
 SCAN_NEXT = [
     (
         "Marriage 1964–2009",
-        "On the parish Shared Drive (Marriage Registers → 1964-2009), not the public zip folder. Share that folder as Anyone with the link, or copy the PAGE JPGs into the public Registers folder.",
+        "233 PAGE JPGs are on the shared Marriage Registers folder. Auto-ingest transcribes remaining pages after page 1.",
     ),
     (
         "Baptism 1875–1903 and 1904–1921",

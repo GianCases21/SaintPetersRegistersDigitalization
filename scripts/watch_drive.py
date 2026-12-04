@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from drive_fingerprint import fingerprint_files  # noqa: E402
+from drive_fingerprint import download_viewable_file, fingerprint_files  # noqa: E402
 from register_catalog import (  # noqa: E402
     DRIVE_URL,
     EXTRA_DRIVE_SOURCES,
@@ -334,8 +334,6 @@ def files_changed(old: dict | None, new_files: list[dict]) -> bool:
 
 
 def download_new_images(rows: list[dict], dest_root: Path, max_files: int) -> list[Path]:
-    import gdown
-
     saved: list[Path] = []
     for row in rows[:max_files]:
         register_id = row["register_id"]
@@ -345,11 +343,15 @@ def download_new_images(rows: list[dict], dest_root: Path, max_files: int) -> li
         dest_dir = dest_root / register_id
         dest_dir.mkdir(parents=True, exist_ok=True)
         dest = dest_dir / row["name"]
-        if dest.exists():
+        if dest.exists() and dest.stat().st_size > 20_000:
             saved.append(dest)
             continue
         print(f"downloading {row['path']} -> {dest}")
-        gdown.download(id=row["id"], output=str(dest), quiet=False)
+        try:
+            download_viewable_file(row["id"], dest)
+        except Exception as exc:  # noqa: BLE001
+            print(f"download failed {row['path']}: {exc}", file=sys.stderr)
+            continue
         if dest.exists():
             saved.append(dest)
     return saved

@@ -22,7 +22,12 @@ DRIVE_FOLDER_ID = "1JyB49OP-yAV43iojbGje6cwvLNFPdvZj"
 # (Saint Peters Registers → Marriage Registers → 1964-2009) is not this
 # zip dump; add that book’s folder URL here once it is shared as Viewer.
 # Each item is (folder_url, register_id or None).
-EXTRA_DRIVE_SOURCES: list[tuple[str, str | None]] = []
+EXTRA_DRIVE_SOURCES: list[tuple[str, str | None]] = [
+    (
+        "https://drive.google.com/drive/folders/1Hdh78dvqbV0OvMvfiRxTNO2k_bUnnYQb",
+        "marriage_1964",
+    ),
+]
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".heic"}
 SKIP_NAME_RE = re.compile(
@@ -88,6 +93,13 @@ PATH_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("confirmation_1974", ("confirmation 1974",)),
     ("marriage_1964", ("1964-2009",)),
     ("marriage_1964", ("marriage 1964",)),
+    ("marriage_1937_index", ("1937-1963", "index")),
+    ("marriage_1937", ("1937-1963",)),
+    ("marriage_1840_index", ("1840-1871", "index")),
+    ("marriage_1840", ("1840-1871",)),
+    ("marriage_1872", ("1872-1907",)),
+    ("marriage_1908", ("1908-1936",)),
+    ("marriage_2009", ("2009-",)),
     ("marriage_2009", ("marriage 2009",)),
     ("marriage_1937_index", ("marriage 1937", "index")),
     ("marriage_1937", ("marriage 1937",)),
@@ -219,12 +231,10 @@ PHOTOGRAPHY = {
         "pages 1–57, 61–196, and 198 to the end."
     ),
     "marriage_1964": (
-        "Kevin photographed this book onto the parish Shared Drive "
-        "(Saint Peters Registers → Marriage Registers → 1964-2009). That library "
-        "is not the public zip-dump folder the website watches. Share the "
-        "1964-2009 folder as Anyone with the link (Viewer), or copy the PAGE "
-        "JPGs into the public Registers folder. Page 1 is already in the "
-        "database from a parish photo; ingest the rest as PAGE 002.JPG etc."
+        "Kevin’s 1964–2009 scans are in the shared Marriage Registers folder "
+        "(233 PAGE JPGs). Ingest pulls them even when Drive is view-only. "
+        "Page 1 is already in the database; remaining pages are auto-transcribed "
+        "with needs_review=yes."
     ),
     "marriage_1937_index": (
         "Groom–bride letter-tab index of the 1937–1963 marriage book. Those tabs "

@@ -44,7 +44,7 @@ def main() -> None:
         "--download-new",
         args.download_new,
         "--max-files",
-        "120",
+        "250",
     ]
     if args.skip_fingerprint:
         watch_cmd.append("--skip-fingerprint")

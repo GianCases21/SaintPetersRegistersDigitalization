@@ -8,6 +8,7 @@ before any zip bytes are saved.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any
 
 SIZE_RE = re.compile(r'class="uc-name-size"[^>]*>.*?\(([^)]+)\)', re.S)
@@ -63,6 +64,48 @@ def fingerprint_file(file_id: str, timeout: int = 30) -> dict[str, Any]:
         "size": int(length) if length and length.isdigit() else None,
         "label": parsed["label"],
     }
+
+
+def download_viewable_file(file_id: str, dest: str | Path, timeout: int = 120) -> Path:
+    """Download a Drive file even when “viewers can view, not download” is on.
+
+    gdown/uc?export=download fails for those files. Google still serves a
+    JPEG via lh3.googleusercontent.com for anyone-with-the-link Viewer.
+    """
+    dest_path = Path(dest)
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        import gdown
+
+        gdown.download(id=file_id, output=str(dest_path), quiet=True)
+        if dest_path.exists() and dest_path.stat().st_size > 20_000:
+            return dest_path
+    except Exception:
+        if dest_path.exists():
+            dest_path.unlink()
+
+    import requests
+
+    session = requests.Session()
+    session.headers["User-Agent"] = "SaintPetersRegistersIngest/1.0"
+    urls = [
+        f"https://lh3.googleusercontent.com/d/{file_id}=s0",
+        f"https://drive.google.com/thumbnail?id={file_id}&sz=w4000",
+        f"https://lh3.googleusercontent.com/d/{file_id}=w4000",
+    ]
+    last_error = "no URL tried"
+    for url in urls:
+        try:
+            resp = session.get(url, timeout=timeout)
+        except Exception as exc:  # noqa: BLE001
+            last_error = str(exc)
+            continue
+        ctype = (resp.headers.get("content-type") or "").lower()
+        if resp.status_code == 200 and "image" in ctype and len(resp.content) > 20_000:
+            dest_path.write_bytes(resp.content)
+            return dest_path
+        last_error = f"HTTP {resp.status_code} {ctype} {len(resp.content)} bytes"
+    raise RuntimeError(f"could not download {file_id}: {last_error}")
 
 
 def fingerprint_files(files: list[dict], kinds: set[str] | None = None) -> list[dict]:
