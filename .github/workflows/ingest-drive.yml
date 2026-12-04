@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 11 * * *"
   workflow_dispatch:
+  push:
+    branches:
+      - main
+      - cursor/marriage-1964-270c
 
 permissions:
   contents: write

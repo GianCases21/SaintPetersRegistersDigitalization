@@ -18,6 +18,17 @@ MANIFEST = TRANSCRIPTIONS / "manifest.json"
 DRIVE_URL = "https://drive.google.com/drive/folders/1JyB49OP-yAV43iojbGje6cwvLNFPdvZj"
 DRIVE_FOLDER_ID = "1JyB49OP-yAV43iojbGje6cwvLNFPdvZj"
 
+# Extra public folders (anyone-with-the-link). The parish Shared Drive
+# (Saint Peters Registers → Marriage Registers → 1964-2009) is not this
+# zip dump; add that book’s folder URL here once it is shared as Viewer.
+# Each item is (folder_url, register_id or None).
+EXTRA_DRIVE_SOURCES: list[tuple[str, str | None]] = [
+    (
+        "https://drive.google.com/drive/folders/1Hdh78dvqbV0OvMvfiRxTNO2k_bUnnYQb",
+        "marriage_1964",
+    ),
+]
+
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".heic"}
 SKIP_NAME_RE = re.compile(
     r"(^title\b|\btitle\s*\d|\blogbook\b|_accounts|accounts?\s*only)",
@@ -80,6 +91,15 @@ PATH_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("confirmation_1957", ("confirmation 1957",)),
     ("confirmation_1895", ("confirmation 1895",)),
     ("confirmation_1974", ("confirmation 1974",)),
+    ("marriage_1964", ("1964-2009",)),
+    ("marriage_1964", ("marriage 1964",)),
+    ("marriage_1937_index", ("1937-1963", "index")),
+    ("marriage_1937", ("1937-1963",)),
+    ("marriage_1840_index", ("1840-1871", "index")),
+    ("marriage_1840", ("1840-1871",)),
+    ("marriage_1872", ("1872-1907",)),
+    ("marriage_1908", ("1908-1936",)),
+    ("marriage_2009", ("2009-",)),
     ("marriage_2009", ("marriage 2009",)),
     ("marriage_1937_index", ("marriage 1937", "index")),
     ("marriage_1937", ("marriage 1937",)),
@@ -148,6 +168,7 @@ KNOWN_HOLES = {
 
 FRAGMENTS = {
     "marriage_1937",
+    "marriage_1964",
     "confirmation_1895",
     "confirmation_1974",
     "death_c_1924",
@@ -209,6 +230,12 @@ PHOTOGRAPHY = {
         "Rogers, 1963) is now in the database from a parish photo. Fill PAGE 59, "
         "pages 1–57, 61–196, and 198 to the end."
     ),
+    "marriage_1964": (
+        "Kevin’s 1964–2009 scans are in the shared Marriage Registers folder "
+        "(233 PAGE JPGs). Ingest pulls them even when Drive is view-only. "
+        "Page 1 is already in the database; remaining pages are auto-transcribed "
+        "with needs_review=yes."
+    ),
     "marriage_1937_index": (
         "Groom–bride letter-tab index of the 1937–1963 marriage book. Those tabs "
         "were stored in the Death Registers folder and had been mixed into the "
@@ -225,7 +252,7 @@ PHOTOGRAPHY = {
     ),
     "marriage_1908": (
         "Complete for the scans on Drive. Continue later marriages in "
-        "Marriage 1937–1963 (that book is still a fragment)."
+        "Marriage 1937–1963, then Marriage 1964–2009 (both still fragments)."
     ),
     "baptism_2011": (
         "FRAGMENT of the current baptism book. Drive only has PAGE 046, PAGE 067, "
@@ -342,6 +369,7 @@ PHOTOGRAPHY = {
 }
 
 PRIORITY_ORDER = [
+    "marriage_1964",
     "baptism_fragments",
     "marriage_1937",
     "death_c_1924",

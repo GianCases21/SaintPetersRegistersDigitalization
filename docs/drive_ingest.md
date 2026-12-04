@@ -46,6 +46,13 @@ link.” A service account is only needed if the folder is made private.
 Prefer `PAGE 012.JPG` in the book folder. Replacing a register zip also works
 because the watcher fingerprints zip size each run.
 
+Marriage 1964–2009 lives in the parish Shared Drive (233 PAGE JPGs). That
+folder is now listed in `EXTRA_DRIVE_SOURCES`. View-only files are fetched
+via Google’s image viewer when `gdown` download is blocked.
+
+To add another Shared Drive book: Share → Anyone with the link → Viewer,
+then add `(folder_url, register_id)` to `EXTRA_DRIVE_SOURCES`.
+
 ```
 incoming/baptism_2011/PAGE 068.JPG
 ```
