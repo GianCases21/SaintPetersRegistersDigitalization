@@ -18,6 +18,12 @@ MANIFEST = TRANSCRIPTIONS / "manifest.json"
 DRIVE_URL = "https://drive.google.com/drive/folders/1JyB49OP-yAV43iojbGje6cwvLNFPdvZj"
 DRIVE_FOLDER_ID = "1JyB49OP-yAV43iojbGje6cwvLNFPdvZj"
 
+# Extra public folders (anyone-with-the-link). The parish Shared Drive
+# (Saint Peters Registers → Marriage Registers → 1964-2009) is not this
+# zip dump; add that book’s folder URL here once it is shared as Viewer.
+# Each item is (folder_url, register_id or None).
+EXTRA_DRIVE_SOURCES: list[tuple[str, str | None]] = []
+
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".heic"}
 SKIP_NAME_RE = re.compile(
     r"(^title\b|\btitle\s*\d|\blogbook\b|_accounts|accounts?\s*only)",
@@ -80,8 +86,9 @@ PATH_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("confirmation_1957", ("confirmation 1957",)),
     ("confirmation_1895", ("confirmation 1895",)),
     ("confirmation_1974", ("confirmation 1974",)),
-    ("marriage_2009", ("marriage 2009",)),
+    ("marriage_1964", ("1964-2009",)),
     ("marriage_1964", ("marriage 1964",)),
+    ("marriage_2009", ("marriage 2009",)),
     ("marriage_1937_index", ("marriage 1937", "index")),
     ("marriage_1937", ("marriage 1937",)),
     ("marriage_1908", ("marriage 1908",)),
@@ -212,11 +219,12 @@ PHOTOGRAPHY = {
         "pages 1–57, 61–196, and 198 to the end."
     ),
     "marriage_1964": (
-        "NOT ON DRIVE. Kevin’s Marriage Registers zip never included this book. "
-        "Page 1 (Suppa & Zarconi through Sever & Pendergast, Jan–Feb 1964) is in "
-        "the database from a parish photo. Photograph the rest of Marriage "
-        "1964–2009 from page 2 to the end, as PAGE 002.JPG etc., into a Drive "
-        "folder named `Marriage 1964-2009` (or `incoming/marriage_1964/`)."
+        "Kevin photographed this book onto the parish Shared Drive "
+        "(Saint Peters Registers → Marriage Registers → 1964-2009). That library "
+        "is not the public zip-dump folder the website watches. Share the "
+        "1964-2009 folder as Anyone with the link (Viewer), or copy the PAGE "
+        "JPGs into the public Registers folder. Page 1 is already in the "
+        "database from a parish photo; ingest the rest as PAGE 002.JPG etc."
     ),
     "marriage_1937_index": (
         "Groom–bride letter-tab index of the 1937–1963 marriage book. Those tabs "

@@ -44,6 +44,8 @@ def main() -> None:
         "Baptism Registers/Baptism 2011-/PAGE 068.JPG": "baptism_2011",
         "Marriage Registers/Marriage 1937-1963/PAGE 059.JPG": "marriage_1937",
         "Marriage 1964-2009/PAGE 002.JPG": "marriage_1964",
+        "Marriage Registers/1964-2009/PAGE 100.JPG": "marriage_1964",
+        "1964-2009/PAGE 100.JPG": "marriage_1964",
         "incoming/marriage_1964/PAGE 002.JPG": "marriage_1964",
         "Death Registers/Death C 1924-1964/PAGE 047.JPG": "death_c_1924",
     }
@@ -127,6 +129,12 @@ def main() -> None:
         failed += 1
     if map_drive_path("Marriage 1937-1963/index/PAGE B.JPG") != "marriage_1937_index":
         print(f"FAIL map marriage 1937 index {map_drive_path('Marriage 1937-1963/index/PAGE B.JPG')!r}")
+        failed += 1
+    if map_drive_path("Marriage Registers/1964-2009/PAGE 100.JPG") != "marriage_1964":
+        print(f"FAIL map 1964-2009 folder {map_drive_path('Marriage Registers/1964-2009/PAGE 100.JPG')!r}")
+        failed += 1
+    if map_drive_path("1964-2009/PAGE 100.JPG") != "marriage_1964":
+        print(f"FAIL map 1964-2009 path {map_drive_path('1964-2009/PAGE 100.JPG')!r}")
         failed += 1
     if "Marriage 1964" not in register_title("marriage_1964"):
         print(f"FAIL marriage_1964 title {register_title('marriage_1964')!r}")

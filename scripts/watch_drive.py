@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from drive_fingerprint import fingerprint_files  # noqa: E402
 from register_catalog import (  # noqa: E402
     DRIVE_URL,
+    EXTRA_DRIVE_SOURCES,
     ROOT,
     TRANSCRIPTIONS,
     analyze_register,
@@ -54,26 +55,57 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def list_drive(url: str) -> list[dict]:
+def list_drive(url: str, force_register: str | None = None) -> list[dict]:
     try:
         import gdown
-    except ImportError as exc:
-        raise SystemExit("gdown is not installed. Run: pip install -r requirements.txt") from exc
+    except ImportError as extra:
+        raise SystemExit("gdown is not installed. Run: pip install -r requirements.txt") from extra
 
-    listed = gdown.download_folder(url, output=str(ROOT / "drive_sample"), skip_download=True, quiet=False)
+    out_dir = ROOT / "drive_sample"
+    listed = gdown.download_folder(url, output=str(out_dir), skip_download=True, quiet=False)
     files = []
     for item in listed or []:
         file_id = getattr(item, "id", "") or ""
         rel = getattr(item, "path", "") or str(item)
         rel = str(rel).replace("\\", "/")
+        name = Path(rel).name
+        if force_register and not map_drive_path(rel):
+            rel = f"{force_register}/{name}"
         files.append(
             {
                 "id": file_id,
                 "path": rel,
-                "name": Path(rel).name,
-                "kind": kind_for_name(rel),
+                "name": name,
+                "kind": kind_for_name(name),
             }
         )
+    files.sort(key=lambda row: row["path"].lower())
+    return files
+
+
+def list_all_drive_sources(primary_url: str, extra_urls: list[tuple[str, str | None]] | None = None) -> list[dict]:
+    """List the public zip dump plus any extra book folders."""
+    files: list[dict] = []
+    seen: set[str] = set()
+    sources: list[tuple[str, str | None]] = [(primary_url, None)]
+    sources.extend(extra_urls or [])
+    sources.extend(EXTRA_DRIVE_SOURCES)
+    for url, force_register in sources:
+        url = (url or "").strip()
+        if not url:
+            continue
+        try:
+            batch = list_drive(url, force_register=force_register)
+        except Exception as exc:  # noqa: BLE001
+            print(f"Drive list failed for {url}: {exc}", file=sys.stderr)
+            continue
+        print(f"listed {len(batch)} file(s) from {url}")
+        for row in batch:
+            key = row.get("id") or row.get("path")
+            if key in seen:
+                continue
+            seen.add(key)
+            files.append(row)
     files.sort(key=lambda row: row["path"].lower())
     return files
 
@@ -358,9 +390,20 @@ def download_and_unpack_zips(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=DRIVE_URL)
+    parser.add_argument(
+        "--extra-url",
+        action="append",
+        default=[],
+        help="additional public Drive folder URL (repeatable). Use with --force-register for a book folder of PAGE JPGs.",
+    )
+    parser.add_argument(
+        "--force-register",
+        default="",
+        help="register id to assign when --extra-url files do not already map",
+    )
     parser.add_argument("--snapshot", default=str(SNAPSHOT))
     parser.add_argument("--download-new", metavar="DIR", help="download new JPGs into DIR/<register_id>/")
-    parser.add_argument("--max-files", type=int, default=40, help="cap on downloaded/extracted new images")
+    parser.add_argument("--max-files", type=int, default=80, help="cap on downloaded/extracted new images")
     parser.add_argument("--offline", action="store_true", help="do not call Drive; rewrite pending from snapshot")
     parser.add_argument(
         "--skip-zips",
@@ -389,7 +432,8 @@ def main() -> None:
         files = list(old["files"])
         listed_at = old.get("listed_at") or _utc_now()
     else:
-        files = list_drive(args.url)
+        extras = [(url, args.force_register or None) for url in args.extra_url]
+        files = list_all_drive_sources(args.url, extras)
         if not args.skip_fingerprint:
             files = fingerprint_files(files)
         listed_at = _utc_now()

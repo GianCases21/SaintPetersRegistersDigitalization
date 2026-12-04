@@ -35,7 +35,7 @@ Priority is volumes that exist on the shelf but are missing most of their pages
 on Drive, then known single-page holes.
 
 1. **Marriage 1964–2009 (fragment)** — last in DB: Anthony D. Sever & Carita M. Pendergast (Feb 8 1964) on PAGE 1.JPG.
-   Start: NOT ON DRIVE. Kevin’s Marriage Registers zip never included this book. Page 1 (Suppa & Zarconi through Sever & Pendergast, Jan–Feb 1964) is in the database from a parish photo. Photograph the rest of Marriage 1964–2009 from page 2 to the end, as PAGE 002.JPG etc., into a Drive folder named `Marriage 1964-2009` (or `incoming/marriage_1964/`).
+   Start: Kevin photographed this book onto the parish Shared Drive (Saint Peters Registers → Marriage Registers → 1964-2009). That library is not the public zip-dump folder the website watches. Share the 1964-2009 folder as Anyone with the link (Viewer), or copy the PAGE JPGs into the public Registers folder. Page 1 is already in the database from a parish photo; ingest the rest as PAGE 002.JPG etc.
 
 2. **Baptism 1875–1903 / 1904–1921 fragments** — last in DB: Bogert, Francis (Apr 9 1898) on PAGE 358.JPG.
    Start: FRAGMENT. Photograph the rest of Baptism 1875–1903 and Baptism 1904–1921. Already on Drive: PAGE I, 008, 014, 061, 358. Do not redo those five. PAGE 358 is an 1898 leaf of the 1875–1903 book (last named: Bogert, Francis, 9 Apr 1898). PAGE 061 is a 1916 leaf of the 1904–1921 book (last named: Oldham, William, 21 May 1916).
@@ -330,7 +330,7 @@ photographed by page, not by burial date.
 - **Last named record:** Anthony D. Sever & Carita M. Pendergast — Feb 8 1964
 - **Last page on Drive:** PAGE 1.JPG
 - **Already photographed (do not redo):** `PAGE 1.JPG`
-- **Start photographing:** NOT ON DRIVE. Kevin’s Marriage Registers zip never included this book. Page 1 (Suppa & Zarconi through Sever & Pendergast, Jan–Feb 1964) is in the database from a parish photo. Photograph the rest of Marriage 1964–2009 from page 2 to the end, as PAGE 002.JPG etc., into a Drive folder named `Marriage 1964-2009` (or `incoming/marriage_1964/`).
+- **Start photographing:** Kevin photographed this book onto the parish Shared Drive (Saint Peters Registers → Marriage Registers → 1964-2009). That library is not the public zip-dump folder the website watches. Share the 1964-2009 folder as Anyone with the link (Viewer), or copy the PAGE JPGs into the public Registers folder. Page 1 is already in the database from a parish photo; ingest the rest as PAGE 002.JPG etc.
 - **Upload to:** the existing Drive folder for this book, as `PAGE ….JPG`, or `incoming/marriage_1964/PAGE ….JPG`.
 
 ### Marriage 1937–1963 name index

@@ -43,6 +43,8 @@ def main() -> None:
         str(ROOT / "scripts" / "watch_drive.py"),
         "--download-new",
         args.download_new,
+        "--max-files",
+        "120",
     ]
     if args.skip_fingerprint:
         watch_cmd.append("--skip-fingerprint")

@@ -46,6 +46,17 @@ link.” A service account is only needed if the folder is made private.
 Prefer `PAGE 012.JPG` in the book folder. Replacing a register zip also works
 because the watcher fingerprints zip size each run.
 
+The **parish Shared Drive** (`Shared drives → Saint Peters Registers →
+Marriage Registers`) is a different library from the public zip-dump folder
+above. The website only sees folders shared as **Anyone with the link**. To
+ingest Marriage 1964–2009 (or any other Shared Drive book):
+
+1. In Google Drive **on the web** (not File Explorer), open the book folder.
+2. Share → General access → **Anyone with the link** → Viewer.
+3. Copy the `https://drive.google.com/drive/folders/…` URL into the public
+   Registers folder as a shortcut, or send the URL so it can be added to
+   `EXTRA_DRIVE_SOURCES` in `scripts/register_catalog.py`.
+
 ```
 incoming/baptism_2011/PAGE 068.JPG
 ```
