@@ -14,6 +14,7 @@ from ingest_incoming import (
     copilot_headers,
     copilot_request_body,
     gemini_model_candidates,
+    is_copilot_quota_error,
     is_daily_quota_error,
     pending_scan_row,
     remove_new_scan,
@@ -29,7 +30,9 @@ from register_catalog import (
     csv_header,
     load_manifest,
     map_drive_path,
+    is_index_tab_filename,
     register_title,
+    should_skip_filename,
 )
 from watch_drive import classify, extract_new_images_from_zip, skip_archive
 
@@ -172,6 +175,33 @@ def main() -> None:
         failed += 1
     if is_daily_quota_error("Gemini HTTP 503: high demand"):
         print("FAIL is_daily_quota_error should ignore 503")
+        failed += 1
+    if not is_copilot_quota_error("copilot CLI 1: You have exceeded your monthly quota"):
+        print("FAIL is_copilot_quota_error should catch monthly quota")
+        failed += 1
+    if is_copilot_quota_error("Copilot HTTP 400: image media type not supported"):
+        print("FAIL is_copilot_quota_error should ignore media-type 400")
+        failed += 1
+    if not is_index_tab_filename("PAGE A.JPG"):
+        print("FAIL should skip letter-index PAGE A.JPG")
+        failed += 1
+    if not is_index_tab_filename("PAGE Mc.JPG"):
+        print("FAIL should skip letter-index PAGE Mc.JPG")
+        failed += 1
+    if not is_index_tab_filename("PAGE B2.JPG"):
+        print("FAIL should skip letter-index PAGE B2.JPG")
+        failed += 1
+    if not is_index_tab_filename("PAGE XYZ.JPG"):
+        print("FAIL should skip letter-index PAGE XYZ.JPG")
+        failed += 1
+    if is_index_tab_filename("PAGE 2.JPG"):
+        print("FAIL should not skip numbered PAGE 2.JPG")
+        failed += 1
+    if is_index_tab_filename("PAGE 10.JPG"):
+        print("FAIL should not skip numbered PAGE 10.JPG")
+        failed += 1
+    if should_skip_filename("PAGE 2.JPG"):
+        print("FAIL title-skip should not catch PAGE 2.JPG")
         failed += 1
     if "Marriage 1964" not in register_title("marriage_1964"):
         print(f"FAIL marriage_1964 title {register_title('marriage_1964')!r}")

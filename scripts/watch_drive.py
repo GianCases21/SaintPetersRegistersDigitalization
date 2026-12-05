@@ -36,6 +36,7 @@ from register_catalog import (  # noqa: E402
     kind_for_name,
     load_manifest,
     map_drive_path,
+    is_index_tab_filename,
     should_skip_filename,
     zip_label,
 )
@@ -147,7 +148,7 @@ def classify(
         payload = {
             **row,
             "register_id": map_drive_path(row["path"]),
-            "skip": should_skip_filename(row["name"]),
+            "skip": should_skip_filename(row["name"]) or is_index_tab_filename(row["name"]),
             "is_new": is_new,
             "size_changed": size_changed,
         }
@@ -194,7 +195,7 @@ def extract_new_images_from_zip(
             name = Path(inner).name
             if name.startswith(".") or kind_for_name(name) != "image":
                 continue
-            if should_skip_filename(name):
+            if should_skip_filename(name) or is_index_tab_filename(name):
                 continue
             register_id = map_drive_path(inner) or map_drive_path(f"{archive_name}/{inner}")
             if not register_id:

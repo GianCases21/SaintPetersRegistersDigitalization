@@ -34,6 +34,9 @@ SKIP_NAME_RE = re.compile(
     r"(^title\b|\btitle\s*\d|\blogbook\b|_accounts|accounts?\s*only)",
     re.I,
 )
+# Letter tabs at the back of a register (PAGE A, PAGE Mc, PAGE XYZ) are indexes,
+# not act pages. Keep PAGE 2 / PAGE 10.
+INDEX_TAB_RE = re.compile(r"^PAGE\s+(?!\d)[A-Za-z]", re.I)
 
 PRIMARY_DATE_COL = {
     "baptism": "baptism_date",
@@ -595,6 +598,11 @@ def analyze_register(item: dict) -> dict:
         "photography": PHOTOGRAPHY.get(item["id"], ""),
         "status": "fragment" if fragment else "complete_for_drive",
     }
+
+
+def is_index_tab_filename(name: str) -> bool:
+    """True for letter-tab indexes like PAGE A.JPG / PAGE Mc.JPG, not PAGE 2.JPG."""
+    return bool(INDEX_TAB_RE.search(Path(name).name))
 
 
 def should_skip_filename(name: str) -> bool:

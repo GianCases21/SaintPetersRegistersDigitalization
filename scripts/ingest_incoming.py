@@ -39,6 +39,7 @@ from register_catalog import (  # noqa: E402
     map_drive_path,
     pages_from_filename,
     register_title,
+    is_index_tab_filename,
     should_skip_filename,
 )
 
@@ -113,7 +114,7 @@ def discover_images(incoming: Path) -> list[tuple[str, Path]]:
     for path in sorted(incoming.rglob("*")):
         if not path.is_file() or kind_for_name(path.name) != "image":
             continue
-        if should_skip_filename(path.name):
+        if should_skip_filename(path.name) or is_index_tab_filename(path.name):
             continue
         rel = path.relative_to(incoming)
         register_id = map_drive_path(str(rel))
@@ -318,6 +319,7 @@ DEFAULT_GEMINI_MODELS = (
 CHECKPOINT_EVERY = 5
 _gemini_model_ok: str | None = None
 _gemini_daily_quota = False
+_copilot_quota = False
 
 
 def is_daily_quota_error(detail: str) -> bool:
@@ -329,6 +331,11 @@ def is_daily_quota_error(detail: str) -> bool:
         or "free_tier" in text
         or "free tier" in text
     )
+
+
+def is_copilot_quota_error(detail: str) -> bool:
+    text = detail.lower()
+    return "monthly quota" in text or "exceeded your monthly" in text or "quota_exceeded" in text
 
 
 def gemini_model_candidates() -> list[str]:
@@ -494,17 +501,24 @@ def copilot_cli_transcribe(path: Path, prompt: str) -> str:
 
 
 def copilot_transcribe(image_bytes: bytes, prompt: str, path: Path) -> str:
+    global _copilot_quota
+    if _copilot_quota:
+        raise RuntimeError("Copilot monthly quota exceeded")
     errors: list[str] = []
     if copilot_cli_path():
         try:
             return copilot_cli_transcribe(path, prompt)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"cli: {exc}")
-    if copilot_token():
+            if is_copilot_quota_error(str(exc)):
+                _copilot_quota = True
+    if copilot_token() and not _copilot_quota:
         try:
             return copilot_http_transcribe(image_bytes, prompt)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"http: {exc}")
+            if is_copilot_quota_error(str(exc)):
+                _copilot_quota = True
     raise RuntimeError("copilot failed: " + " | ".join(errors or ["no token or CLI"]))
 
 
@@ -599,6 +613,8 @@ def transcribe_image(path: Path, register_id: str, header: list[str]) -> list[di
     for name, call in providers:
         if name == "gemini" and _gemini_daily_quota:
             continue
+        if name == "copilot" and _copilot_quota:
+            continue
         try:
             text = call()  # type: ignore[operator]
             return parse_csv_text(text, header, register_id, path.name)
@@ -607,6 +623,8 @@ def transcribe_image(path: Path, register_id: str, header: list[str]) -> list[di
             print(f"{name} failed, trying next provider: {exc}", file=sys.stderr)
             if name == "gemini" and is_daily_quota_error(str(exc)):
                 print("Gemini daily quota hit; using Copilot for remaining pages", file=sys.stderr)
+            if name == "copilot" and is_copilot_quota_error(str(exc)):
+                print("Copilot monthly quota hit; skipping Copilot for remaining pages", file=sys.stderr)
     raise RuntimeError("transcription failed: " + " | ".join(errors))
 
 
