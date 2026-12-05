@@ -34,7 +34,7 @@ API key is configured, transcribed into the website CSVs. See
 Priority is volumes that exist on the shelf but are missing most of their pages
 on Drive, then known single-page holes.
 
-1. **Marriage 1964–2009 (fragment)** — last in DB: Juan Carlos Gonzalez & Martha Judith Diaz (Mar 18 1964) on PAGE 141.JPG.
+1. **Marriage 1964–2009 (fragment)** — last in DB: Joseph Sasso & Stacey Leigh Bird ([illegible]) on PAGE 151.JPG.
    Start: Kevin’s 1964–2009 scans are in the shared Marriage Registers folder (233 PAGE JPGs). Ingest pulls them even when Drive is view-only. Page 1 is already in the database; remaining pages are auto-transcribed with needs_review=yes.
 
 2. **Baptism 1875–1903 / 1904–1921 fragments** — last in DB: Bogert, Francis (Apr 9 1898) on PAGE 358.JPG.
@@ -103,7 +103,7 @@ photographed by page, not by burial date.
 | Marriage 1872–1907 | complete for Drive | Jan 29 1908 | Augustus Barber & Matilda Zeigler | PAGE 114-115.JPG | none known |
 | Marriage 2009– | complete for Drive | Oct 19 2019 | JORGE IVAN VELASQUEZ GARCIA & CLAUDIA INES VARGAS PIEROTTI | PAGE 23.JPG | page 18 |
 | Marriage 1937–1963 (fragment) | fragment | 1963 | James Jr. Perrone & Madeline F. Rogers | PAGE 197.JPG | page 59 |
-| Marriage 1964–2009 (fragment) | fragment | Mar 18 1964 | Juan Carlos Gonzalez & Martha Judith Diaz | PAGE 141.JPG | photograph everything except PAGE 1.JPG, PAGE 100.JPG, PAGE 101.JPG, PAGE 105.JPG, PAGE 106.JPG, PAGE 11.JPG, PAGE 110.JPG, PAGE 111.JPG, PAGE 113.JPG, PAGE 115.JPG, PAGE 117.JPG, PAGE 118.JPG, PAGE 119.JPG, PAGE 121.JPG, PAGE 123.JPG, PAGE 124.JPG, PAGE 125.JPG, PAGE 126.JPG, PAGE 127.JPG, PAGE 128.JPG, PAGE 129.JPG, PAGE 13.JPG, PAGE 130.JPG, PAGE 132.JPG, PAGE 133.JPG, PAGE 134.JPG, PAGE 136.JPG, PAGE 137.JPG, PAGE 138.JPG, PAGE 139.JPG, PAGE 141.JPG |
+| Marriage 1964–2009 (fragment) | fragment | [illegible] | Joseph Sasso & Stacey Leigh Bird | PAGE 151.JPG | photograph everything except PAGE 1.JPG, PAGE 100.JPG, PAGE 101.JPG, PAGE 105.JPG, PAGE 106.JPG, PAGE 11.JPG, PAGE 110.JPG, PAGE 111.JPG, PAGE 113.JPG, PAGE 115.JPG, PAGE 117.JPG, PAGE 118.JPG, PAGE 119.JPG, PAGE 121.JPG, PAGE 123.JPG, PAGE 124.JPG, PAGE 125.JPG, PAGE 126.JPG, PAGE 127.JPG, PAGE 128.JPG, PAGE 129.JPG, PAGE 13.JPG, PAGE 130.JPG, PAGE 132.JPG, PAGE 133.JPG, PAGE 134.JPG, PAGE 136.JPG, PAGE 137.JPG, PAGE 138.JPG, PAGE 139.JPG, PAGE 141.JPG, PAGE 144.JPG, PAGE 146.JPG, PAGE 147.JPG, PAGE 149.JPG, PAGE 151.JPG |
 | Marriage 1937–1963 name index | complete for Drive | — | (index only) | PAGE A.JPG, PAGE B.JPG, PAGE B2.JPG… | none known |
 | Confirmation 1895–1944 (year index) | fragment | — | (index only) | PAGE 000.JPG | photograph everything except PAGE 000.JPG |
 | Confirmation 1974–1990 folder (1923 baptism page) | fragment | Oct 21 1923 | O'Toole, Hugh | PAGE 164.JPG | photograph everything except 164 |
@@ -326,10 +326,10 @@ photographed by page, not by burial date.
 
 - **Register id:** `marriage_1964` (folder name for `incoming/marriage_1964/`)
 - **Status:** fragment
-- **Records in the website:** 370 named entries, from 31 scan(s)
-- **Last named record:** Juan Carlos Gonzalez & Martha Judith Diaz — Mar 18 1964
-- **Last page on Drive:** PAGE 141.JPG
-- **Already photographed (do not redo):** `PAGE 1.JPG`, `PAGE 100.JPG`, `PAGE 101.JPG`, `PAGE 105.JPG`, `PAGE 106.JPG`, `PAGE 11.JPG`, `PAGE 110.JPG`, `PAGE 111.JPG`, `PAGE 113.JPG`, `PAGE 115.JPG`, `PAGE 117.JPG`, `PAGE 118.JPG`, `PAGE 119.JPG`, `PAGE 121.JPG`, `PAGE 123.JPG`, `PAGE 124.JPG`, `PAGE 125.JPG`, `PAGE 126.JPG`, `PAGE 127.JPG`, `PAGE 128.JPG`, `PAGE 129.JPG`, `PAGE 13.JPG`, `PAGE 130.JPG`, `PAGE 132.JPG`, `PAGE 133.JPG`, `PAGE 134.JPG`, `PAGE 136.JPG`, `PAGE 137.JPG`, `PAGE 138.JPG`, `PAGE 139.JPG`, `PAGE 141.JPG`
+- **Records in the website:** 429 named entries, from 36 scan(s)
+- **Last named record:** Joseph Sasso & Stacey Leigh Bird — [illegible]
+- **Last page on Drive:** PAGE 151.JPG
+- **Already photographed (do not redo):** `PAGE 1.JPG`, `PAGE 100.JPG`, `PAGE 101.JPG`, `PAGE 105.JPG`, `PAGE 106.JPG`, `PAGE 11.JPG`, `PAGE 110.JPG`, `PAGE 111.JPG`, `PAGE 113.JPG`, `PAGE 115.JPG`, `PAGE 117.JPG`, `PAGE 118.JPG`, `PAGE 119.JPG`, `PAGE 121.JPG`, `PAGE 123.JPG`, `PAGE 124.JPG`, `PAGE 125.JPG`, `PAGE 126.JPG`, `PAGE 127.JPG`, `PAGE 128.JPG`, `PAGE 129.JPG`, `PAGE 13.JPG`, `PAGE 130.JPG`, `PAGE 132.JPG`, `PAGE 133.JPG`, `PAGE 134.JPG`, `PAGE 136.JPG`, `PAGE 137.JPG`, `PAGE 138.JPG`, `PAGE 139.JPG`, `PAGE 141.JPG`, `PAGE 144.JPG`, `PAGE 146.JPG`, `PAGE 147.JPG`, `PAGE 149.JPG`, `PAGE 151.JPG`
 - **Start photographing:** Kevin’s 1964–2009 scans are in the shared Marriage Registers folder (233 PAGE JPGs). Ingest pulls them even when Drive is view-only. Page 1 is already in the database; remaining pages are auto-transcribed with needs_review=yes.
 - **Upload to:** the existing Drive folder for this book, as `PAGE ….JPG`, or `incoming/marriage_1964/PAGE ….JPG`.
 
