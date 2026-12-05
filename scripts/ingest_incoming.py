@@ -309,13 +309,26 @@ def anthropic_transcribe(image_bytes: bytes, prompt: str) -> str:
 
 
 DEFAULT_GEMINI_MODELS = (
-    "gemini-3.8-flash",
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite",
     "gemini-flash-latest",
+    "gemini-3.8-flash",
 )
 
+CHECKPOINT_EVERY = 5
 _gemini_model_ok: str | None = None
+_gemini_daily_quota = False
+
+
+def is_daily_quota_error(detail: str) -> bool:
+    text = detail.lower()
+    return "429" in text and (
+        "per day" in text
+        or "requests per day" in text
+        or "quota exceeded" in text
+        or "free_tier" in text
+        or "free tier" in text
+    )
 
 
 def gemini_model_candidates() -> list[str]:
@@ -363,7 +376,9 @@ def _gemini_generate(key: str, model: str, image_bytes: bytes, prompt: str) -> s
 
 
 def gemini_transcribe(image_bytes: bytes, prompt: str) -> str:
-    global _gemini_model_ok
+    global _gemini_model_ok, _gemini_daily_quota
+    if _gemini_daily_quota:
+        raise RuntimeError("Gemini daily quota exceeded")
     key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY missing")
@@ -381,6 +396,9 @@ def gemini_transcribe(image_bytes: bytes, prompt: str) -> str:
         except RuntimeError as exc:
             last_error = exc
             detail = str(exc)
+            if is_daily_quota_error(detail):
+                _gemini_daily_quota = True
+                raise
             if "404" not in detail and "NOT_FOUND" not in detail and "no longer available" not in detail:
                 raise
             print(f"Gemini model {model} unavailable, trying next", file=sys.stderr)
@@ -579,12 +597,16 @@ def transcribe_image(path: Path, register_id: str, header: list[str]) -> list[di
         raise RuntimeError("no vision API key")
     errors: list[str] = []
     for name, call in providers:
+        if name == "gemini" and _gemini_daily_quota:
+            continue
         try:
             text = call()  # type: ignore[operator]
             return parse_csv_text(text, header, register_id, path.name)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{name}: {exc}")
             print(f"{name} failed, trying next provider: {exc}", file=sys.stderr)
+            if name == "gemini" and is_daily_quota_error(str(exc)):
+                print("Gemini daily quota hit; using Copilot for remaining pages", file=sys.stderr)
     raise RuntimeError("transcription failed: " + " | ".join(errors))
 
 
@@ -605,6 +627,31 @@ def write_part(register_id: str, filename: str, header: list[str], rows: list[di
 
 def merge_parts() -> None:
     subprocess.run([sys.executable, str(ROOT / "scripts" / "merge_parts.py")], check=True)
+
+
+def checkpoint_git(pages: int) -> None:
+    """Push transcribed CSVs mid-job so a timeout does not throw them away."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    subprocess.run(["git", "add", "transcriptions", "docs/scan_resume.md"], cwd=ROOT, check=False)
+    unchanged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT)
+    if unchanged.returncode == 0:
+        return
+    subprocess.run(["git", "config", "user.name", "github-actions[bot]"], cwd=ROOT, check=False)
+    subprocess.run(
+        ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
+        cwd=ROOT,
+        check=False,
+    )
+    message = f"Ingest register scans ({pages} pages, checkpoint) [skip ci]"
+    committed = subprocess.run(["git", "commit", "-m", message], cwd=ROOT)
+    if committed.returncode != 0:
+        return
+    pushed = subprocess.run(["git", "push"], cwd=ROOT)
+    if pushed.returncode == 0:
+        print(f"checkpoint pushed ({pages} pages)", file=sys.stderr)
+    else:
+        print("checkpoint push failed", file=sys.stderr)
 
 
 def append_pending(queued: list[tuple[str, Path]], errors: list[str]) -> None:
@@ -660,11 +707,19 @@ def run_ingest(incoming: Path, dry_run: bool = False) -> dict:
         written += 1
         rows_added += len(rows)
         remove_new_scan(register_id, path.name)
-        print(f"wrote {dest} ({len(rows)} rows)")
+        print(f"wrote {dest} ({len(rows)} rows)", flush=True)
+        merge_parts()
+        if written % CHECKPOINT_EVERY == 0:
+            subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "scan_resume.py")],
+                check=False,
+            )
+            checkpoint_git(written)
 
     if written:
         merge_parts()
         subprocess.run([sys.executable, str(ROOT / "scripts" / "scan_resume.py")], check=False)
+        checkpoint_git(written)
 
     published = upsert_new_scans(queued) if queued else 0
     append_pending(queued, errors)

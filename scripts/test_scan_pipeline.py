@@ -14,6 +14,7 @@ from ingest_incoming import (
     copilot_headers,
     copilot_request_body,
     gemini_model_candidates,
+    is_daily_quota_error,
     pending_scan_row,
     remove_new_scan,
     stub_rows,
@@ -160,11 +161,17 @@ def main() -> None:
     if not callable(download_viewable_file):
         print("FAIL download_viewable_file missing")
         failed += 1
-    if DEFAULT_GEMINI_MODELS[0] != "gemini-3.8-flash":
+    if DEFAULT_GEMINI_MODELS[0] != "gemini-2.5-flash":
         print(f"FAIL default Gemini model {DEFAULT_GEMINI_MODELS[0]!r}")
         failed += 1
     if "gemini-2.0-flash" in gemini_model_candidates()[:1]:
         print("FAIL Gemini still defaults to retired gemini-2.0-flash")
+        failed += 1
+    if not is_daily_quota_error("Gemini HTTP 429: requests per day limit exceeded on Free Tier"):
+        print("FAIL is_daily_quota_error should catch free-tier day cap")
+        failed += 1
+    if is_daily_quota_error("Gemini HTTP 503: high demand"):
+        print("FAIL is_daily_quota_error should ignore 503")
         failed += 1
     if "Marriage 1964" not in register_title("marriage_1964"):
         print(f"FAIL marriage_1964 title {register_title('marriage_1964')!r}")
