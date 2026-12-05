@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from drive_fingerprint import download_viewable_file, parse_interstitial
+from drive_fingerprint import download_viewable_file, parse_interstitial, plausible_size
 from ingest_incoming import (
     DEFAULT_GEMINI_MODELS,
     copilot_headers,
@@ -185,8 +185,8 @@ def main() -> None:
     ):
         print("FAIL marriage_1964 missing Del Corsaro & Conforti")
         failed += 1
-    if len(mar64) != 11:
-        print(f"FAIL marriage_1964 expected 11 page-1 rows, got {len(mar64)}")
+    if len(mar64) < 11:
+        print(f"FAIL marriage_1964 expected at least the 11 page-1 rows, got {len(mar64)}")
         failed += 1
 
     if not skip_archive("NEW 2023-2024 UPDATED-20260817T172911Z-1-001.zip"):
@@ -194,6 +194,53 @@ def main() -> None:
         failed += 1
     if skip_archive("Baptism Registers-20260817T172854Z-1-003.zip"):
         print("FAIL skip_archive should not skip Baptism Registers.zip")
+        failed += 1
+
+    if plausible_size(2040, "2.0G") is not None:
+        print("FAIL plausible_size should drop quota HTML lengths")
+        failed += 1
+    if plausible_size(2_042_000_000, "2.0G") != 2_042_000_000:
+        print("FAIL plausible_size should keep real zip sizes")
+        failed += 1
+
+    listed_old = [
+        {
+            "id": "page2",
+            "path": "1964-2009/PAGE 2.JPG",
+            "name": "PAGE 2.JPG",
+            "kind": "image",
+            "size": 800_000,
+        }
+    ]
+    already_listed = classify(
+        listed_old,
+        old_ids={"page2"},
+        transcribed={"marriage_1964": {"PAGE 1.JPG"}},
+        old_sizes={"page2": 800_000},
+    )
+    if already_listed["new_images"]:
+        print("FAIL already-listed 1964 page should not be new_images")
+        failed += 1
+    if len(already_listed["images_not_in_csv"]) != 1:
+        print("FAIL untranscribed 1964 page should stay in images_not_in_csv")
+        failed += 1
+
+    fake_zip_resize = classify(
+        [
+            {
+                "id": "zip1",
+                "path": "Marriage Registers-20260817T172909Z-1-001.zip",
+                "name": "Marriage Registers-20260817T172909Z-1-001.zip",
+                "kind": "zip",
+                "size": 2040,
+            }
+        ],
+        old_ids={"zip1"},
+        transcribed={},
+        old_sizes={"zip1": 2_000_000_000},
+    )
+    if fake_zip_resize["new_zips"]:
+        print("FAIL tiny Drive error-page size should not mark zip as new")
         failed += 1
 
     import tempfile

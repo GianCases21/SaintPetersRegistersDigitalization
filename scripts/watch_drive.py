@@ -131,7 +131,11 @@ def classify(
         old_size = old_sizes.get(row.get("id") or "")
         new_size = row.get("size")
         if old_size and new_size and int(old_size) != int(new_size):
-            size_changed = True
+            # Ignore Drive error-page lengths (~2KB) vs a real multi-MB zip.
+            if int(new_size) < 50_000 and int(old_size) > 1_000_000:
+                size_changed = False
+            else:
+                size_changed = True
         if not old_ids:
             is_new = False
         elif size_changed:
@@ -376,8 +380,12 @@ def download_and_unpack_zips(
         tmpdir = Path(tempfile.mkdtemp(prefix="drive_zip_"))
         zip_path = tmpdir / Path(row["name"]).name
         print(f"downloading zip {row['path']} -> {zip_path}")
-        gdown.download(id=row["id"], output=str(zip_path), quiet=False, resume=True)
-        if not zip_path.exists():
+        try:
+            gdown.download(id=row["id"], output=str(zip_path), quiet=False, resume=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"zip download failed {row['path']}: {exc}", file=sys.stderr)
+            continue
+        if not zip_path.exists() or zip_path.stat().st_size < 50_000:
             print(f"zip download failed: {row['path']}", file=sys.stderr)
             continue
         batch = extract_new_images_from_zip(
@@ -454,7 +462,10 @@ def main() -> None:
         dest = Path(args.download_new)
         if not dest.is_absolute():
             dest = ROOT / dest
-        downloaded = download_new_images(classified["new_images"], dest, args.max_files)
+        # Already-listed PAGE JPGs that are not in a CSV yet (e.g. the 1964
+        # book after a first listing) must be fetched too, not only brand-new ids.
+        to_fetch = classified["images_not_in_csv"]
+        downloaded = download_new_images(to_fetch, dest, args.max_files)
         print(f"downloaded {len(downloaded)} image(s) into {dest}")
         remaining = max(0, args.max_files - len(downloaded))
         if not args.skip_zips and remaining and classified["new_zips"]:

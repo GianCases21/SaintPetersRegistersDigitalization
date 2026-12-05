@@ -13,6 +13,19 @@ from typing import Any
 
 SIZE_RE = re.compile(r'class="uc-name-size"[^>]*>.*?\(([^)]+)\)', re.S)
 UUID_RE = re.compile(r'name="uuid"\s+value="([^"]+)"')
+# Drive quota/error pages are a couple KB of HTML, not a real zip.
+MIN_REAL_FILE_BYTES = 50_000
+
+
+def plausible_size(size: int | None, label: str = "") -> int | None:
+    """Drop HTML-error Content-Lengths that would look like a zip replacement."""
+    if not size:
+        return None
+    if size < MIN_REAL_FILE_BYTES and any(unit in (label or "").lower() for unit in ("g", "m")):
+        return None
+    if size < 5_000:
+        return None
+    return size
 
 
 def parse_interstitial(html: str) -> dict[str, str]:
@@ -60,8 +73,9 @@ def fingerprint_file(file_id: str, timeout: int = 30) -> dict[str, Any]:
     )
     length = second.headers.get("content-length")
     second.close()
+    raw = int(length) if length and length.isdigit() else None
     return {
-        "size": int(length) if length and length.isdigit() else None,
+        "size": plausible_size(raw, parsed["label"]),
         "label": parsed["label"],
     }
 
