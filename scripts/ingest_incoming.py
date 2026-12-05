@@ -308,11 +308,24 @@ def anthropic_transcribe(image_bytes: bytes, prompt: str) -> str:
     return "".join(part.get("text", "") for part in parts if part.get("type") == "text")
 
 
-def gemini_transcribe(image_bytes: bytes, prompt: str) -> str:
-    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    if not key:
-        raise RuntimeError("GEMINI_API_KEY missing")
-    model = os.environ.get("GEMINI_VISION_MODEL", "gemini-2.0-flash")
+DEFAULT_GEMINI_MODELS = (
+    "gemini-3.8-flash",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-latest",
+)
+
+_gemini_model_ok: str | None = None
+
+
+def gemini_model_candidates() -> list[str]:
+    raw = os.environ.get("GEMINI_VISION_MODEL", "")
+    if raw.strip():
+        return [part.strip() for part in raw.split(",") if part.strip()]
+    return list(DEFAULT_GEMINI_MODELS)
+
+
+def _gemini_generate(key: str, model: str, image_bytes: bytes, prompt: str) -> str:
     body = {
         "contents": [
             {
@@ -344,9 +357,34 @@ def gemini_transcribe(image_bytes: bytes, prompt: str) -> str:
             payload = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Gemini HTTP {exc.code}: {detail[:500]}") from exc
+        raise RuntimeError(f"Gemini HTTP {exc.code} ({model}): {detail[:500]}") from exc
     parts = (((payload.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
     return "".join(part.get("text", "") for part in parts)
+
+
+def gemini_transcribe(image_bytes: bytes, prompt: str) -> str:
+    global _gemini_model_ok
+    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY missing")
+    models = gemini_model_candidates()
+    if _gemini_model_ok:
+        models = [_gemini_model_ok] + [model for model in models if model != _gemini_model_ok]
+    last_error: Exception | None = None
+    for model in models:
+        try:
+            text = _gemini_generate(key, model, image_bytes, prompt)
+            if _gemini_model_ok != model:
+                print(f"using Gemini model {model}", file=sys.stderr)
+            _gemini_model_ok = model
+            return text
+        except RuntimeError as exc:
+            last_error = exc
+            detail = str(exc)
+            if "404" not in detail and "NOT_FOUND" not in detail and "no longer available" not in detail:
+                raise
+            print(f"Gemini model {model} unavailable, trying next", file=sys.stderr)
+    raise last_error or RuntimeError("gemini failed")
 
 
 def copilot_headers(token: str) -> dict[str, str]:
@@ -528,17 +566,26 @@ def transcribe_image(path: Path, register_id: str, header: list[str]) -> list[di
         return stub_rows(register_id, path.name, header)
     prompt = build_prompt(register_id, header, path.name)
     image_bytes = resize_jpeg(path)
+    providers: list[tuple[str, object]] = []
     if os.environ.get("OPENAI_API_KEY"):
-        text = openai_transcribe(image_bytes, prompt)
-    elif os.environ.get("ANTHROPIC_API_KEY"):
-        text = anthropic_transcribe(image_bytes, prompt)
-    elif os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
-        text = gemini_transcribe(image_bytes, prompt)
-    elif copilot_usable():
-        text = copilot_transcribe(image_bytes, prompt, path)
-    else:
+        providers.append(("openai", lambda: openai_transcribe(image_bytes, prompt)))
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        providers.append(("anthropic", lambda: anthropic_transcribe(image_bytes, prompt)))
+    if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+        providers.append(("gemini", lambda: gemini_transcribe(image_bytes, prompt)))
+    if copilot_usable():
+        providers.append(("copilot", lambda: copilot_transcribe(image_bytes, prompt, path)))
+    if not providers:
         raise RuntimeError("no vision API key")
-    return parse_csv_text(text, header, register_id, path.name)
+    errors: list[str] = []
+    for name, call in providers:
+        try:
+            text = call()  # type: ignore[operator]
+            return parse_csv_text(text, header, register_id, path.name)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{name}: {exc}")
+            print(f"{name} failed, trying next provider: {exc}", file=sys.stderr)
+    raise RuntimeError("transcription failed: " + " | ".join(errors))
 
 
 def safe_stem(filename: str) -> str:

@@ -10,8 +10,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from drive_fingerprint import download_viewable_file, parse_interstitial
 from ingest_incoming import (
+    DEFAULT_GEMINI_MODELS,
     copilot_headers,
     copilot_request_body,
+    gemini_model_candidates,
     pending_scan_row,
     remove_new_scan,
     stub_rows,
@@ -157,6 +159,12 @@ def main() -> None:
         failed += 1
     if not callable(download_viewable_file):
         print("FAIL download_viewable_file missing")
+        failed += 1
+    if DEFAULT_GEMINI_MODELS[0] != "gemini-3.8-flash":
+        print(f"FAIL default Gemini model {DEFAULT_GEMINI_MODELS[0]!r}")
+        failed += 1
+    if "gemini-2.0-flash" in gemini_model_candidates()[:1]:
+        print("FAIL Gemini still defaults to retired gemini-2.0-flash")
         failed += 1
     if "Marriage 1964" not in register_title("marriage_1964"):
         print(f"FAIL marriage_1964 title {register_title('marriage_1964')!r}")
